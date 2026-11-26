@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rechenschiffchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#fdf6e9; --bg2:#eaf6fb; --ink:#2b3a4a; --muted:#6b7a89;
+    --blue:#1f5fd6; --blue-l:#5b93ff; --red:#e0312f; --red-l:#ff6b5e;
+    --wood:#c98b4f; --wood-d:#9a6331; --deck:#fffdf8; --line:#2b3a4a;
+    --sea:#7cc6e6; --sea-d:#4aa7d4; --sun:#ffc94a; --green:#3bb273;
+    --card:#ffffff; --shadow:0 6px 0 rgba(43,58,74,.12), 0 14px 30px rgba(43,58,74,.10);
+    --r:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Andika", "Comic Sans MS", system-ui, sans-serif; color:var(--ink);
+    background:
+      radial-gradient(circle at 92% 8%, #fff3c4 0 70px, transparent 71px),
+      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 55%);
+    background-color:var(--bg);
+    min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+  }
+  button{font-family:inherit; color:inherit; cursor:pointer}
+  h1,h2,h3,.fred{font-family:"Fredoka","Andika",system-ui,sans-serif}
+
+  /* ---------- Kopfzeile ---------- */
+  header{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:14px clamp(16px,3vw,36px);
+  }
+  .logo{display:flex; align-items:center; gap:12px; margin-right:auto}
+  .logo svg{width:56px; height:56px; flex:none}
+  .logo h1{margin:0; font-size:clamp(26px,3.2vw,40px); letter-spacing:.5px}
+  .logo h1 span{color:var(--blue)} .logo h1 b{color:var(--red); font-weight:inherit}
+  .logo small{display:block; font-family:"Andika"; font-size:15px; color:var(--muted); font-weight:400}
+
+  .seg{display:inline-flex; background:#fff; border-radius:999px; padding:5px; box-shadow:var(--shadow)}
+  .seg button{
+    border:0; background:transparent; border-radius:999px; padding:10px 22px;
+    font-family:"Fredoka"; font-size:20px; font-weight:600; color:var(--muted);
+    transition:.2s;
+  }
+  .seg button.on{background:var(--sun); color:var(--ink)}
+  .seg .lbl{align-self:center; padding:0 6px 0 14px; color:var(--muted); font-size:16px}
+
+  .btn{
+    border:0; background:#fff; border-radius:16px; padding:12px 18px;
+    font-family:"Fredoka"; font-size:19px; font-weight:600;
+    box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:8px;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(43,58,74,.15)}
+  .btn .ic{font-size:22px; line-height:1}
+  a.btn{text-decoration:none; color:inherit}
+  .btn.home{padding:12px 14px}
+  .btn.primary{background:var(--blue); color:#fff}
+  .btn.green{background:var(--green); color:#fff}
+  .btn.sun{background:var(--sun)}
+  .btn.ghost{background:rgba(255,255,255,.6); box-shadow:none; border:2px dashed #b9c6d2}
+
+  /* ---------- Hauptbereich ---------- */
+  main{
+    flex:1; display:grid; grid-template-columns:1fr minmax(260px, 330px);
+    gap:clamp(16px,2.5vw,32px); padding:8px clamp(16px,3vw,36px) 140px; align-items:start;
+  }
+  .stage{display:flex; flex-direction:column; align-items:center; gap:22px; padding-top:10px}
+
+  /* ---------- Schiffchen ---------- */
+  .boat{position:relative; width:min(100%, var(--bw, 1100px)); margin:0 auto}
+  .boat .mast{
+    position:absolute; left:50%; bottom:calc(100% - 6px); width:6px; height:70px;
+    background:var(--wood-d); border-radius:3px; transform:translateX(-50%);
+  }
+  .boat .flag{
+    position:absolute; left:calc(50% + 3px); bottom:calc(100% + 30px);
+    width:0; height:0; border-left:46px solid var(--red); border-top:18px solid transparent; border-bottom:18px solid transparent;
+    transform-origin:left center; animation:wave 2.4s ease-in-out infinite;
+  }
+  .boat .flag::after{content:""; position:absolute; left:-46px; top:-18px; width:0;height:0;
+    border-left:23px solid var(--blue); border-top:18px solid transparent; border-bottom:18px solid transparent;}
+  @keyframes wave{50%{transform:scaleX(.86) skewY(4deg)}}
+  .boat.small .mast,.boat.small .flag{display:none}
+
+  .tray{
+    position:relative; z-index:2; background:var(--deck);
+    border:5px solid var(--line); border-radius:18px;
+    padding:clamp(8px,1.4vw,18px) clamp(10px,1.8vw,22px);
+    display:flex; flex-direction:column; gap:clamp(6px,1vw,12px);
+    box-shadow:inset 0 -6px 0 rgba(43,58,74,.06);
+  }
+  .row{display:flex; justify-content:center; gap:clamp(10px,2.4vw,34px)}
+  .half{display:flex; gap:clamp(4px,.7vw,10px); position:relative}
+  .row .half + .half::before{
+    content:""; position:absolute; left:calc(-1 * clamp(5px,1.2vw,17px) - 2px); top:-8%; bottom:-8%;
+    width:4px; border-radius:2px; background:var(--line); opacity:.85;
+  }
+  .rows-2 .row + .row{border-top:3px dashed rgba(43,58,74,.22); padding-top:clamp(6px,1vw,12px)}
+
+  .cell{
+    --s:clamp(34px, 7vw, 92px);
+    width:var(--s); height:var(--s); border-radius:50%;
+    border:3px solid #5b6b7b; background:#fff; padding:0; position:relative;
+    box-shadow:inset 0 3px 0 rgba(0,0,0,.06);
+    transition:transform .12s;
+  }
+  .rows-1 .cell{--s:clamp(26px, 7.6vw, 100px)}
+  .boat.small .cell{--s:clamp(18px,2.6vw,30px); border-width:2px}
+  .cell:hover{transform:scale(1.05)}
+  .cell.b,.cell.r{border-color:rgba(0,0,0,.35); animation:pop .28s ease-out}
+  .cell.b{background:radial-gradient(circle at 35% 30%, var(--blue-l) 0 18%, var(--blue) 60%, #1546a3 100%)}
+  .cell.r{background:radial-gradient(circle at 35% 30%, var(--red-l) 0 18%, var(--red) 60%, #a91d1b 100%)}
+  .cell .n{position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-family:"Fredoka"; font-weight:700; font-size:calc(var(--s) * .38); opacity:0; transition:.2s}
+  .shownum .cell.b .n,.shownum .cell.r .n{opacity:.95}
+  @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  .hull{
+    position:relative; z-index:1; height:clamp(34px,5vw,64px); margin:-6px 3% 0;
+    background:repeating-linear-gradient(180deg, var(--wood) 0 14px, var(--wood-d) 14px 16px);
+    clip-path:polygon(0 0, 100% 0, 93% 100%, 7% 100%);
+    border-radius:0 0 30px 30px;
+  }
+  .boat.small .hull{height:16px}
+  .boat.small .tray{border-width:3px; border-radius:10px; padding:6px 8px; gap:5px}
+  .boat.small .row{gap:10px}
+  .boat.small .half{gap:4px}
+  .boat.small .row .half + .half::before{left:-7px; width:2px}
+  .boat.small .rows-2 .row + .row, .boat.small.rows-2 .row + .row{padding-top:5px}
+
+  /* ---------- Werkzeuge ---------- */
+  .tools{display:flex; gap:14px; flex-wrap:wrap; justify-content:center}
+  .tool{
+    border:4px solid transparent; background:#fff; border-radius:20px; padding:10px 18px 10px 12px;
+    display:flex; align-items:center; gap:10px; font-family:"Fredoka"; font-weight:600; font-size:20px;
+    box-shadow:var(--shadow);
+  }
+  .tool.on{border-color:var(--ink)}
+  .dot{width:38px; height:38px; border-radius:50%; flex:none}
+  .dot.b{background:radial-gradient(circle at 35% 30%, var(--blue-l) 0 18%, var(--blue) 60%, #1546a3)}
+  .dot.r{background:radial-gradient(circle at 35% 30%, var(--red-l) 0 18%, var(--red) 60%, #a91d1b)}
+  .dot.e{background:#fff; border:3px dashed #8a99a8; display:grid; place-items:center; font-size:20px}
+
+  .counts{display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:center;
+    font-family:"Fredoka"; font-weight:700; font-size:clamp(26px,3vw,40px); min-height:56px}
+  .chip{background:#fff; border-radius:16px; padding:4px 18px; box-shadow:var(--shadow); display:flex; align-items:center; gap:10px}
+  .chip .dot{width:28px;height:28px}
+  .counts.hide{visibility:hidden}
+
+  /* ---------- Seitenleiste ---------- */
+  aside{display:flex; flex-direction:column; gap:18px}
+  .card{background:var(--card); border-radius:var(--r); padding:18px; box-shadow:var(--shadow)}
+  .card h3{margin:0 0 12px; font-size:21px; display:flex; align-items:center; gap:8px}
+  .card .stack{display:flex; flex-direction:column; gap:10px}
+  .card .stack .btn{justify-content:flex-start; width:100%}
+
+  .task{
+    font-family:"Fredoka"; font-weight:700; font-size:clamp(36px,3.4vw,56px); white-space:nowrap;
+    text-align:center; border:4px solid var(--ink); border-radius:16px; padding:6px 10px; margin-bottom:12px;
+    background:#fffef7; letter-spacing:2px;
+  }
+  .task .q{display:inline-block; min-width:1.4em; color:var(--green)}
+  .task .bl{color:var(--blue)} .task .rd{color:var(--red)}
+  .task.empty{font-size:20px; font-weight:500; color:var(--muted); border-style:dashed; padding:18px 10px; letter-spacing:0}
+  .toggle{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:18px; padding:6px 2px}
+  .sw{width:56px; height:32px; border-radius:999px; background:#cfd8e0; border:0; position:relative; transition:.2s; flex:none}
+  .sw::after{content:""; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 2px 4px rgba(0,0,0,.2)}
+  .sw.on{background:var(--green)} .sw.on::after{left:28px}
+
+  /* ---------- Meer ---------- */
+  .sea{position:fixed; left:0; right:0; bottom:0; height:110px; z-index:0; pointer-events:none}
+  .sea svg{width:100%; height:100%; display:block}
+  header, main{position:relative; z-index:1}
+
+  /* ---------- Modal ---------- */
+  .modal{position:fixed; inset:0; background:rgba(28,40,54,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:16px}
+  .modal.open{display:flex}
+  .sheet{background:#fff; border-radius:28px; padding:28px clamp(18px,3vw,40px); max-width:980px; width:100%; max-height:92vh; overflow:auto; position:relative; box-shadow:0 30px 60px rgba(0,0,0,.3)}
+  .sheet h2{margin:0 0 6px; font-size:clamp(26px,3vw,36px)}
+  .sheet .close{position:absolute; right:16px; top:16px; width:52px; height:52px; border-radius:50%; border:0; background:#f0f3f6; font-size:28px}
+  .ex-grid{display:grid; grid-template-columns:1fr auto; gap:18px 28px; align-items:center; margin-top:20px}
+  .ex-box{font-family:"Fredoka"; font-weight:600; font-size:36px; border:3px solid var(--ink); padding:2px 18px; border-radius:6px}
+  .steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:24px}
+  .step{background:#f6f9fc; border-radius:18px; padding:14px 16px; font-size:18px; display:flex; gap:12px; align-items:flex-start}
+  .step b.num{flex:none; width:36px; height:36px; border-radius:50%; background:var(--sun); display:grid; place-items:center; font-family:"Fredoka"}
+  .qr-wrap{display:flex; gap:32px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:18px}
+  #qr{background:#fff; padding:18px; border-radius:20px; border:5px solid var(--ink)}
+  #qr img,#qr canvas{display:block; width:min(60vh, 420px)!important; height:auto!important; image-rendering:pixelated}
+  .qr-info{max-width:340px; font-size:20px}
+  .qr-info .big{font-family:"Fredoka"; font-size:30px; font-weight:700; margin:8px 0}
+  .url{font-size:14px; color:var(--muted); word-break:break-all; background:#f3f6f9; padding:8px 10px; border-radius:10px; margin-top:10px}
+  .warn{background:#fff4d6; border-radius:12px; padding:10px 12px; font-size:16px; margin-top:12px}
+
+  /* ---------- Kindansicht ---------- */
+  .numpad{display:grid; grid-template-columns:repeat(var(--cols,6), 1fr); gap:8px}
+  .numpad button{border:0; border-radius:14px; background:#f1f5f9; font-family:"Fredoka"; font-weight:700; font-size:26px; padding:10px 0; box-shadow:0 3px 0 rgba(43,58,74,.15)}
+  .numpad button:active{transform:translateY(2px)}
+  .numpad button.ok{background:var(--green); color:#fff}
+  .numpad button.no{background:#ffd9d6; animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .feedback{min-height:34px; text-align:center; font-family:"Fredoka"; font-weight:600; font-size:22px; margin-top:10px}
+  .stars{font-size:26px; letter-spacing:2px; text-align:center; min-height:34px}
+
+  .confetti{position:fixed; top:-20px; width:14px; height:14px; border-radius:50%; z-index:60; pointer-events:none; animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.8}}
+
+  body.kind .teacher-only{display:none!important}
+  body:not(.kind) .kind-only{display:none!important}
+
+  @media (max-width: 900px){
+    main{grid-template-columns:1fr; padding-bottom:120px}
+    .logo small{display:none}
+  }
+  @media (max-width: 520px){
+    header{gap:10px}
+    .logo svg{width:42px;height:42px}
+    .btn{padding:10px 12px; font-size:16px}
+    .seg button{padding:8px 14px; font-size:17px}
+    .tool{font-size:16px; padding:8px 12px 8px 8px}
+    .dot{width:30px;height:30px}
+    .ex-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="btn home" href="../" title="Zum Grundschulhub" aria-label="Zum Grundschulhub"><span class="ic">🏠</span></a>
+  <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="30" y="6" width="4" height="30" rx="2" fill="#9a6331"/>
+      <path d="M34 8 L52 15 L34 22 Z" fill="#e0312f"/>
+      <rect x="6" y="30" width="52" height="14" rx="4" fill="#fffdf8" stroke="#2b3a4a" stroke-width="3"/>
+      <circle cx="14" cy="37" r="3.5" fill="#1f5fd6"/><circle cx="22" cy="37" r="3.5" fill="#1f5fd6"/>
+      <circle cx="42" cy="37" r="3.5" fill="#e0312f"/><circle cx="50" cy="37" r="3.5" fill="#fff" stroke="#5b6b7b" stroke-width="1.5"/>
+      <line x1="32" y1="32" x2="32" y2="42" stroke="#2b3a4a" stroke-width="2"/>
+      <path d="M9 44 H55 L50 54 H14 Z" fill="#c98b4f"/>
+      <path d="M2 58 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#4aa7d4" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1 class="fred"><span>Rechen</span><b>schiffchen</b></h1>
+      <small class="teacher-only">Plättchen legen · Fünferstruktur · Klasse 1</small>
+      <small class="kind-only">Mein eigenes Rechenschiffchen</small>
+    </div>
+  </div>
+
+  <div class="seg" role="group" aria-label="Zahlenraum">
+    <span class="lbl">Zahlenraum</span>
+    <button data-zr="10">bis 10</button>
+    <button data-zr="20">bis 20</button>
+  </div>
+
+  <button class="btn teacher-only" id="btnExample"><span class="ic">🖼️</span>Beispiel</button>
+  <button class="btn sun teacher-only" id="btnQR"><span class="ic">📱</span>QR-Code</button>
+  <button class="btn teacher-only" id="btnFull" title="Vollbild"><span class="ic">⛶</span></button>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="boat" id="boat"></div>
+
+    <div class="tools" role="group" aria-label="Werkzeug">
+      <button class="tool on" data-tool="1"><span class="dot b"></span>Blau</button>
+      <button class="tool" data-tool="2"><span class="dot r"></span>Rot</button>
+      <button class="tool" data-tool="0"><span class="dot e">✕</span>Wegnehmen</button>
+      <button class="tool" id="btnClear"><span class="dot e">🧹</span>Alles leeren</button>
+    </div>
+
+    <div class="counts hide" id="counts"></div>
+  </section>
+
+  <aside>
+    <!-- Lehrkraft -->
+    <div class="card teacher-only">
+      <h3>🎲 Aufgabe</h3>
+      <div class="task empty" id="taskT">Tippe auf „Neue Aufgabe“</div>
+      <div class="stack">
+        <button class="btn primary" id="btnNewT"><span class="ic">✨</span>Neue Aufgabe</button>
+        <button class="btn" id="btnLay"><span class="ic">🧩</span>Ins Schiffchen legen</button>
+        <button class="btn green" id="btnSol"><span class="ic">👀</span>Lösung zeigen</button>
+      </div>
+    </div>
+    <div class="card teacher-only">
+      <h3>⚙️ Anzeige</h3>
+      <div class="toggle">Anzahl zeigen <button class="sw" id="swCount" aria-label="Anzahl zeigen"></button></div>
+      <div class="toggle">Plättchen nummerieren <button class="sw" id="swNum" aria-label="Plättchen nummerieren"></button></div>
+      <div class="toggle">Nur Zehnerübergang <button class="sw" id="swTen" aria-label="Nur Zehnerübergang"></button></div>
+    </div>
+
+    <!-- Kind -->
+    <div class="card kind-only">
+      <h3>🎲 Meine Aufgabe</h3>
+      <div class="task" id="taskK"></div>
+      <p style="margin:0 0 10px; font-size:17px; color:var(--muted)">Lege erst <b style="color:var(--blue)">blau</b>, dann <b style="color:var(--red)">rot</b>. Wie viele sind es?</p>
+      <div class="numpad" id="numpad"></div>
+      <div class="feedback" id="fb"></div>
+      <div class="stars" id="stars"></div>
+      <div class="stack" style="margin-top:10px">
+        <button class="btn" id="btnHelp"><span class="ic">💡</span>Hilfe: Plättchen legen</button>
+        <button class="btn primary" id="btnNewK"><span class="ic">✨</span>Neue Aufgabe</button>
+      </div>
+    </div>
+    <div class="card kind-only">
+      <div class="toggle">Anzahl zeigen <button class="sw" id="swCountK" aria-label="Anzahl zeigen"></button></div>
+    </div>
+  </aside>
+</main>
+
+<div class="sea" aria-hidden="true">
+  <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+    <path d="M0 40 C 120 10 240 70 360 40 S 600 10 720 40 S 960 70 1080 40 S 1320 10 1440 40 V110 H0Z" fill="#a9dcf0"/>
+    <path d="M0 62 C 160 32 280 92 440 62 S 760 32 900 62 S 1200 92 1440 58 V110 H0Z" fill="#7cc6e6"/>
+    <path d="M0 84 C 200 64 320 104 520 84 S 860 64 1020 86 S 1300 100 1440 80 V110 H0Z" fill="#4aa7d4"/>
+  </svg>
+</div>
+
+<!-- Beispiel -->
+<div class="modal" id="mExample" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+  <div class="sheet">
+    <button class="close" data-close>✕</button>
+    <h2 id="exTitle" class="fred">So legen wir im Rechenschiffchen</h2>
+    <div style="color:var(--muted); font-size:18px" id="exSub"></div>
+    <div class="ex-grid" id="exGrid"></div>
+    <div class="steps">
+      <div class="step"><b class="num">1</b><span>Lege die <b style="color:var(--blue)">erste Zahl</b> mit <b style="color:var(--blue)">blauen</b> Plättchen – immer von links.</span></div>
+      <div class="step"><b class="num">2</b><span>Lege die <b style="color:var(--red)">zweite Zahl</b> mit <b style="color:var(--red)">roten</b> Plättchen direkt dazu.</span></div>
+      <div class="step"><b class="num">3</b><span>Erst die <b>obere Reihe</b> voll machen, dann geht es unten weiter.</span></div>
+      <div class="step"><b class="num">4</b><span>Nutze die <b>Fünfer</b>: Ein Fünfer + ein Fünfer = 10. Wie viele sind es?</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- QR -->
+<div class="modal" id="mQR" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="sheet" style="max-width:860px">
+    <button class="close" data-close>✕</button>
+    <h2 id="qrTitle" class="fred">📱 Hol dir dein Rechenschiffchen!</h2>
+    <div class="qr-wrap">
+      <div id="qr"></div>
+      <div class="qr-info">
+        <div>Scanne den Code mit dem Tablet.</div>
+        <div class="big" id="qrZR"></div>
+        <div>Dann kannst du selbst Plättchen legen und Aufgaben rechnen.</div>
+        <div class="url" id="qrUrl"></div>
+        <div class="warn" id="qrWarn" hidden>Hinweis: Die Datei ist gerade lokal geöffnet. Damit die Tablets den Code öffnen können, muss die Seite online sein (z.&nbsp;B. über GitHub Pages).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const params = new URLSearchParams(location.search);
+  const isKind = params.get('kind') === '1';
+  if (isKind) document.body.classList.add('kind');
+
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem('rs_'+k); return v===null? d : JSON.parse(v);}catch(e){return d} },
+    set(k, v){ try{ localStorage.setItem('rs_'+k, JSON.stringify(v)); }catch(e){} }
+  };
+
+  const state = {
+    zr: [10,20].includes(+params.get('zr')) ? +params.get('zr') : store.get(isKind?'zrK':'zr', 20),
+    tool: 1,
+    cells: [],
+    task: null,
+    showCount: false,
+    showNum: false,
+    onlyTen: false,
+    stars: 0,
+    solved: false,
+  };
+
+  /* ---------- Schiffchen zeichnen ---------- */
+  function buildBoat(el, zr, cells, {small=false, interactive=false}={}){
+    el.innerHTML = '';
+    el.classList.toggle('small', small);
+    el.style.setProperty('--bw', zr===10 ? '1000px' : '1100px');
+    if(!small){ el.insertAdjacentHTML('beforeend','<div class="mast"></div><div class="flag"></div>'); }
+    const tray = document.createElement('div');
+    tray.className = 'tray ' + (zr===20?'rows-2':'rows-1') + (state.showNum && !small ? ' shownum':'');
+    const rows = zr/10;
+    for(let r=0;r<rows;r++){
+      const row = document.createElement('div'); row.className='row';
+      for(let h=0;h<2;h++){
+        const half = document.createElement('div'); half.className='half';
+        for(let c=0;c<5;c++){
+          const i = r*10 + h*5 + c;
+          const b = document.createElement(interactive?'button':'div');
+          b.className = 'cell' + (cells[i]===1?' b':cells[i]===2?' r':'');
+          b.innerHTML = '<span class="n">'+(i+1)+'</span>';
+          if(interactive){
+            b.dataset.i = i;
+            b.setAttribute('aria-label','Feld '+(i+1));
+          }
+          half.appendChild(b);
+        }
+        row.appendChild(half);
+      }
+      tray.appendChild(row);
+    }
+    el.appendChild(tray);
+    el.insertAdjacentHTML('beforeend','<div class="hull"></div>');
+  }
+
+  const boat = $('#boat');
+  function render(){
+    buildBoat(boat, state.zr, state.cells, {interactive:true});
+    renderCounts();
+  }
+  function setCell(i, v){
+    state.cells[i] = v;
+    const el = boat.querySelector(`.cell[data-i="${i}"]`);
+    if(el){ el.classList.remove('b','r'); void el.offsetWidth; if(v===1) el.classList.add('b'); if(v===2) el.classList.add('r'); }
+    renderCounts();
+  }
+  boat.addEventListener('click', e => {
+    const c = e.target.closest('.cell'); if(!c) return;
+    const i = +c.dataset.i;
+    const cur = state.cells[i];
+    setCell(i, cur === state.tool ? 0 : state.tool);
+  });
+
+  function renderCounts(){
+    const b = state.cells.filter(v=>v===1).length, r = state.cells.filter(v=>v===2).length;
+    const el = isKind ? $('#counts') : $('#counts');
+    el.innerHTML = `<span class="chip"><span class="dot b"></span>${b}</span><span>+</span><span class="chip"><span class="dot r"></span>${r}</span><span>=</span><span class="chip">${b+r}</span>`;
+    el.classList.toggle('hide', !state.showCount);
+  }
+
+  /* ---------- Werkzeuge ---------- */
+  $$('.tool[data-tool]').forEach(t => t.addEventListener('click', () => {
+    state.tool = +t.dataset.tool;
+    $$('.tool[data-tool]').forEach(x => x.classList.toggle('on', x===t));
+  }));
+  $('#btnClear').addEventListener('click', () => { state.cells = Array(state.zr).fill(0); render(); });
+
+  /* ---------- Zahlenraum ---------- */
+  function setZR(zr){
+    state.zr = zr; store.set(isKind?'zrK':'zr', zr);
+    $$('.seg button').forEach(b => b.classList.toggle('on', +b.dataset.zr===zr));
+    state.cells = Array(zr).fill(0);
+    if(isKind){ const u = new URL(location.href); u.searchParams.set('zr', zr); history.replaceState(null,'',u); buildNumpad(); newTask(); }
+    else { state.task = null; renderTaskT(); }
+    render();
+  }
+  $$('.seg button').forEach(b => b.addEventListener('click', () => setZR(+b.dataset.zr)));
+
+  /* ---------- Aufgaben ---------- */
+  const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+  let lastKey = '';
+  function makeTask(){
+    let a,b,k, tries=0;
+    do{
+      if(state.zr===10){ a = rnd(1,9); b = rnd(1,10-a); }
+      else if(state.onlyTen && !isKind){ a = rnd(2,9); b = rnd(11-a, 9); }
+      else { a = rnd(1,10); b = rnd(1, Math.min(10, 20-a)); }
+      k = a+'+'+b; tries++;
+    } while(k===lastKey && tries<20);
+    lastKey = k;
+    return {a,b};
+  }
+  function layTask(t, animated=true){
+    state.cells = Array(state.zr).fill(0);
+    render();
+    const seq = [];
+    for(let i=0;i<t.a;i++) seq.push([i,1]);
+    for(let i=0;i<t.b;i++) seq.push([t.a+i,2]);
+    if(!animated){ seq.forEach(([i,v])=>state.cells[i]=v); render(); return; }
+    seq.forEach(([i,v],n) => setTimeout(() => setCell(i,v), 110*n + (v===2?250:0)));
+  }
+
+  // Lehrkraft
+  function renderTaskT(showSol=false){
+    const el = $('#taskT');
+    if(!state.task){ el.className='task empty'; el.textContent='Tippe auf „Neue Aufgabe“'; return; }
+    el.className='task';
+    el.innerHTML = `<span class="bl">${state.task.a}</span> + <span class="rd">${state.task.b}</span> = <span class="q">${showSol? state.task.a+state.task.b : '?'}</span>`;
+  }
+  $('#btnNewT').addEventListener('click', () => { state.task = makeTask(); renderTaskT(); state.cells = Array(state.zr).fill(0); render(); });
+  $('#btnLay').addEventListener('click', () => { if(!state.task){ state.task = makeTask(); renderTaskT(); } layTask(state.task); });
+  $('#btnSol').addEventListener('click', () => { if(state.task) renderTaskT(true); });
+
+  // Schalter
+  function bindSwitch(id, key, after){
+    const s = $(id); if(!s) return;
+    s.classList.toggle('on', !!state[key]);
+    s.addEventListener('click', () => { state[key] = !state[key]; s.classList.toggle('on', state[key]); after && after(); });
+  }
+  bindSwitch('#swCount','showCount', renderCounts);
+  bindSwitch('#swCountK','showCount', renderCounts);
+  bindSwitch('#swNum','showNum', render);
+  bindSwitch('#swTen','onlyTen');
+
+  // Kind
+  function buildNumpad(){
+    const np = $('#numpad');
+    np.style.setProperty('--cols', state.zr===10 ? 4 : 6);
+    np.innerHTML = '';
+    for(let n = 2; n <= state.zr; n++){
+      const b = document.createElement('button'); b.textContent = n; b.dataset.n = n; np.appendChild(b);
+    }
+  }
+  function renderStars(){ $('#stars').textContent = state.stars ? '⭐'.repeat(Math.min(state.stars,10)) + (state.stars>10?' +'+(state.stars-10):'') : ''; }
+  function newTask(){
+    state.task = makeTask(); state.solved = false;
+    $('#taskK').innerHTML = `<span class="bl">${state.task.a}</span> + <span class="rd">${state.task.b}</span> = <span class="q">?</span>`;
+    $('#fb').textContent = '';
+    $$('#numpad button').forEach(b => b.className='');
+    state.cells = Array(state.zr).fill(0); render();
+  }
+  $('#numpad').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b || state.solved) return;
+    const n = +b.dataset.n, sol = state.task.a + state.task.b;
+    if(n === sol){
+      state.solved = true; b.className='ok';
+      $('#taskK .q').textContent = sol;
+      const praise = ['Super! 🎉','Klasse! 🌟','Toll gemacht! 🚢','Richtig! 👏','Prima! 💪'];
+      $('#fb').textContent = praise[rnd(0,praise.length-1)];
+      $('#fb').style.color = 'var(--green)';
+      state.stars++; store.set('stars', state.stars); renderStars(); confetti();
+      setTimeout(newTask, 2200);
+    } else {
+      b.className=''; void b.offsetWidth; b.className='no';
+      $('#fb').textContent = 'Fast! Zähle die Plättchen noch einmal. 🔍';
+      $('#fb').style.color = 'var(--red)';
+    }
+  });
+  $('#btnHelp').addEventListener('click', () => layTask(state.task));
+  $('#btnNewK').addEventListener('click', newTask);
+
+  function confetti(){
+    const cols = ['#1f5fd6','#e0312f','#ffc94a','#3bb273','#5b93ff'];
+    for(let i=0;i<40;i++){
+      const d = document.createElement('div'); d.className='confetti';
+      d.style.left = Math.random()*100+'vw'; d.style.background = cols[i%cols.length];
+      d.style.animationDelay = Math.random()*.4+'s'; d.style.animationDuration = (1.2+Math.random()*.9)+'s';
+      document.body.appendChild(d); setTimeout(()=>d.remove(), 2600);
+    }
+  }
+
+  /* ---------- Modals ---------- */
+  function openModal(id){ $(id).classList.add('open'); }
+  $$('.modal').forEach(m => {
+    m.addEventListener('click', e => { if(e.target===m || e.target.closest('[data-close]')) m.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', e => { if(e.key==='Escape') $$('.modal.open').forEach(m=>m.classList.remove('open')); });
+
+  function exampleCells(zr, a, b){ const c = Array(zr).fill(0); for(let i=0;i<a;i++) c[i]=1; for(let i=0;i<b;i++) c[a+i]=2; return c; }
+  $('#btnExample').addEventListener('click', () => {
+    const ex = state.zr===10 ? [[3,4],[6,2],[5,5]] : [[7,5],[5,8],[6,3]];
+    $('#exSub').textContent = `Beispiele im Zahlenraum bis ${state.zr}`;
+    const g = $('#exGrid'); g.innerHTML='';
+    ex.forEach(([a,b]) => {
+      const holder = document.createElement('div'); holder.className='boat';
+      holder.style.maxWidth = state.zr===10 ? '520px':'560px';
+      buildBoat(holder, state.zr, exampleCells(state.zr,a,b), {small:true});
+      g.appendChild(holder);
+      const box = document.createElement('div'); box.className='ex-box';
+      box.innerHTML = `<span style="color:var(--blue)">${a}</span> + <span style="color:var(--red)">${b}</span> = ${a+b}`;
+      g.appendChild(box);
+    });
+    openModal('#mExample');
+  });
+
+  $('#btnQR').addEventListener('click', () => {
+    const u = new URL(location.href);
+    u.search = ''; u.hash = '';
+    u.searchParams.set('kind','1'); u.searchParams.set('zr', state.zr);
+    const url = u.toString();
+    const box = $('#qr'); box.innerHTML='';
+    if(window.QRCode){
+      new QRCode(box, {text:url, width:420, height:420, colorDark:'#2b3a4a', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
+    } else {
+      box.innerHTML = '<div style="width:300px;padding:30px;text-align:center">QR-Code konnte nicht geladen werden.<br>Bitte Internetverbindung prüfen.</div>';
+    }
+    $('#qrZR').textContent = `Zahlenraum bis ${state.zr}`;
+    $('#qrUrl').textContent = url;
+    $('#qrWarn').hidden = location.protocol !== 'file:';
+    openModal('#mQR');
+  });
+
+  $('#btnFull').addEventListener('click', () => {
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.();
+  });
+
+  /* ---------- Start ---------- */
+  state.stars = isKind ? store.get('stars', 0) : 0;
+  if(isKind){ renderStars(); }
+  setZR(state.zr);
+})();
+</script>
+</body>
+</html>

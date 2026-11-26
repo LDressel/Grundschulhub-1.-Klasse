@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klasse 1">
+<meta name="theme-color" content="#eaf6fb">
+<title>Grundschulhub 1. Klasse</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc94a'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' font-family='Arial' font-weight='bold' fill='%232b3a4a'%3E1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#2b3a4a; --muted:#6b7a89; --bg:#fdf6e9; --bg2:#eaf6fb;
+    --blue:#1f5fd6; --red:#e0312f; --sun:#ffc94a; --green:#3bb273;
+    --shadow:0 6px 0 rgba(43,58,74,.12), 0 14px 30px rgba(43,58,74,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Andika", system-ui, sans-serif; color:var(--ink); min-height:100vh;
+    background:
+      radial-gradient(circle at 92% 8%, #fff3c4 0 80px, transparent 81px),
+      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 60%);
+    background-color:var(--bg);
+    padding:max(16px, env(safe-area-inset-top)) clamp(16px,4vw,48px) 150px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,h3,.fred{font-family:"Fredoka","Andika",system-ui,sans-serif}
+  button{font-family:inherit; color:inherit; cursor:pointer}
+
+  header{display:flex; align-items:center; gap:18px; flex-wrap:wrap; max-width:1280px; margin:8px auto 22px}
+  .brand{display:flex; align-items:center; gap:16px; margin-right:auto}
+  .badge{
+    width:76px; height:76px; border-radius:24px; background:var(--sun); flex:none;
+    display:grid; place-items:center; font-family:"Fredoka"; font-weight:700; font-size:50px;
+    box-shadow:var(--shadow); transform:rotate(-6deg);
+  }
+  .brand h1{margin:0; font-size:clamp(30px,4.4vw,54px); line-height:1.05}
+  .brand h1 span{color:var(--blue)}
+  .brand p{margin:4px 0 0; color:var(--muted); font-size:18px}
+
+  .btn{
+    border:0; background:#fff; border-radius:16px; padding:12px 18px;
+    font-family:"Fredoka"; font-size:19px; font-weight:600; box-shadow:var(--shadow);
+    display:inline-flex; align-items:center; gap:8px; transition:transform .12s, box-shadow .12s;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(43,58,74,.15)}
+  .btn.sun{background:var(--sun)}
+
+  .filters{display:flex; gap:10px; flex-wrap:wrap; max-width:1280px; margin:0 auto 26px}
+  .chip{
+    border:3px solid transparent; background:#fff; border-radius:999px; padding:8px 18px 8px 12px;
+    font-family:"Fredoka"; font-weight:600; font-size:19px; box-shadow:var(--shadow);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .chip.on{border-color:var(--ink)}
+  .chip i{font-style:normal; font-size:22px}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:26px; max-width:1280px; margin:0 auto}
+  .app{
+    --c:#ddefff; --cd:#1f5fd6;
+    position:relative; display:flex; flex-direction:column; text-decoration:none; color:inherit;
+    background:#fff; border-radius:28px; overflow:hidden; box-shadow:var(--shadow);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .app:hover{transform:translateY(-4px) rotate(-.4deg)}
+  .app:active{transform:translateY(4px)}
+  .app .pic{
+    height:170px; background:var(--c); display:grid; place-items:center; position:relative; overflow:hidden;
+  }
+  .app .pic::after{content:""; position:absolute; inset:auto -10% -40px; height:80px; background:rgba(255,255,255,.35); border-radius:50%}
+  .app .pic svg{width:78%; max-height:130px; position:relative; z-index:1}
+  .app .pic .emoji{font-size:92px; position:relative; z-index:1}
+  .app .body{padding:16px 20px 20px; display:flex; flex-direction:column; gap:6px; flex:1}
+  .app h2{margin:0; font-size:27px}
+  .app p{margin:0; color:var(--muted); font-size:17px; line-height:1.35; flex:1}
+  .tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+  .tag{font-size:14px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--c); color:var(--cd)}
+  .go{
+    position:absolute; right:16px; top:144px; width:56px; height:56px; border-radius:50%;
+    background:var(--cd); color:#fff; display:grid; place-items:center; z-index:2;
+    box-shadow:0 4px 0 rgba(0,0,0,.18); border:4px solid #fff;
+  }
+  .go svg{width:22px; height:22px; margin-left:3px}
+  .app.soon{background:rgba(255,255,255,.55); box-shadow:none; border:3px dashed #b9c6d2; pointer-events:none}
+  .app.soon .pic{background:transparent}
+  .app.soon .pic .emoji{opacity:.45}
+  .empty{grid-column:1/-1; text-align:center; color:var(--muted); font-size:20px; padding:30px}
+
+  footer{text-align:center; color:var(--muted); font-size:15px; margin-top:44px}
+
+  .sea{position:fixed; left:0; right:0; bottom:0; height:110px; z-index:-1; pointer-events:none}
+  .sea svg{width:100%; height:100%; display:block}
+
+  .modal{position:fixed; inset:0; background:rgba(28,40,54,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:16px}
+  .modal.open{display:flex}
+  .sheet{background:#fff; border-radius:28px; padding:28px clamp(18px,3vw,40px); max-width:860px; width:100%; max-height:92vh; overflow:auto; position:relative}
+  .sheet h2{margin:0 0 6px; font-size:clamp(26px,3vw,36px)}
+  .close{position:absolute; right:16px; top:16px; width:52px; height:52px; border-radius:50%; border:0; background:#f0f3f6; font-size:28px}
+  .qr-wrap{display:flex; gap:32px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:18px}
+  #qr{background:#fff; padding:18px; border-radius:20px; border:5px solid var(--ink)}
+  #qr img,#qr canvas{display:block; width:min(60vh,420px)!important; height:auto!important}
+  .qr-info{max-width:320px; font-size:20px}
+  .url{font-size:14px; color:var(--muted); word-break:break-all; background:#f3f6f9; padding:8px 10px; border-radius:10px; margin-top:10px}
+
+  @media (max-width:520px){
+    .badge{width:58px;height:58px;font-size:38px;border-radius:18px}
+    .brand p{display:none}
+    .chip{font-size:16px; padding:6px 12px 6px 8px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="badge">1</div>
+    <div>
+      <h1>Grundschul<span>hub</span></h1>
+      <p>Anwendungen für die 1. Klasse · fürs Whiteboard und Tablet</p>
+    </div>
+  </div>
+  <button class="btn sun" id="btnQR">📱 QR-Code für die Klasse</button>
+</header>
+
+<nav class="filters" id="filters" aria-label="Nach Fach filtern"></nav>
+<main class="grid" id="grid"></main>
+
+<footer>Selbst gemacht für den Unterricht · keine Werbung · keine Anmeldung</footer>
+
+<div class="sea" aria-hidden="true">
+  <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+    <path d="M0 40 C 120 10 240 70 360 40 S 600 10 720 40 S 960 70 1080 40 S 1320 10 1440 40 V110 H0Z" fill="#a9dcf0"/>
+    <path d="M0 62 C 160 32 280 92 440 62 S 760 32 900 62 S 1200 92 1440 58 V110 H0Z" fill="#7cc6e6"/>
+    <path d="M0 84 C 200 64 320 104 520 84 S 860 64 1020 86 S 1300 100 1440 80 V110 H0Z" fill="#4aa7d4"/>
+  </svg>
+</div>
+
+<div class="modal" id="mQR" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="sheet">
+    <button class="close" data-close aria-label="Schließen">✕</button>
+    <h2 id="qrTitle" class="fred">📱 Zum Grundschulhub</h2>
+    <div class="qr-wrap">
+      <div id="qr"></div>
+      <div class="qr-info">
+        <div>Scanne den Code mit dem Tablet. Dann siehst du alle Anwendungen und kannst eine auswählen.</div>
+        <div class="url" id="qrUrl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   NEUE ANWENDUNG HINZUFÜGEN
+   1. Ordner im Repo anlegen (z. B. "zahlenhaus/") mit einer index.html
+   2. Hier unten eine Zeile in APPS ergänzen (Reihenfolge = Anzeige)
+
+   link:  Ordnername ("zahlenhaus/") oder volle Adresse (https://...)
+   fach:  Schlüssel aus FAECHER (mathe, deutsch, hsu, musik, kunst, sport, religion)
+   bild:  Emoji ODER Name einer Zeichnung aus BILDER unten
+   bald:  true = Kachel "kommt bald" (nicht anklickbar)
+   ===================================================================== */
+const APPS = [
+  { titel:'Rechenschiffchen', link:'rechenschiffchen/', fach:'mathe', bild:'schiffchen',
+    text:'Plättchen legen in der Fünferstruktur. Zahlenraum bis 10 oder 20, mit QR-Code für die Kinder.',
+    tags:['Addition','ZR 10 / 20','Whiteboard'] },
+  { titel:'Blitzblick', link:'https://ldressel.github.io/Blitzblick/', fach:'mathe', bild:'⚡',
+    text:'Mengen blitzschnell erfassen: kurz hinschauen, Anzahl erkennen.',
+    tags:['Mengen','Zählen'] },
+  { titel:'Anlaute', link:'', fach:'deutsch', bild:'🔤', bald:true,
+    text:'Hier kommt bald eine Anwendung für Deutsch.', tags:[] },
+];
+
+const FAECHER = {
+  mathe:   { name:'Mathematik', icon:'🔢', c:'#ddebff', cd:'#1f5fd6' },
+  deutsch: { name:'Deutsch',    icon:'📖', c:'#ffe1df', cd:'#c8302c' },
+  hsu:     { name:'HSU',        icon:'🌱', c:'#dcf5e6', cd:'#24864f' },
+  musik:   { name:'Musik',      icon:'🎵', c:'#efe3ff', cd:'#7a3fd1' },
+  kunst:   { name:'Kunst',      icon:'🎨', c:'#fff0cf', cd:'#b7790c' },
+  sport:   { name:'Sport',      icon:'⚽', c:'#ffe6d2', cd:'#c45d12' },
+  religion:{ name:'Religion / Ethik', icon:'🕊️', c:'#e3f3f8', cd:'#1f7f99' },
+};
+
+const BILDER = {
+  schiffchen: `<svg viewBox="0 0 220 120" aria-hidden="true">
+    <rect x="107" y="2" width="5" height="34" rx="2" fill="#9a6331"/>
+    <path d="M112 4 L140 14 L112 24Z" fill="#e0312f"/>
+    <rect x="8" y="34" width="204" height="56" rx="10" fill="#fffdf8" stroke="#2b3a4a" stroke-width="4"/>
+    <line x1="110" y1="40" x2="110" y2="84" stroke="#2b3a4a" stroke-width="3"/>
+    ${[0,1].map(r=>[...Array(10)].map((_,i)=>{
+        const x = 22 + i*19 + (i>4?8:0), y = 50 + r*24, n = r*10+i;
+        const f = n<7?'#1f5fd6':n<12?'#e0312f':'#fff';
+        return `<circle cx="${x}" cy="${y}" r="7.5" fill="${f}" stroke="#5b6b7b" stroke-width="1.5"/>`;
+      }).join('')).join('')}
+    <path d="M14 90 H206 L192 114 H28Z" fill="#c98b4f"/>
+  </svg>`,
+};
+
+/* ---------- Ab hier nichts ändern ---------- */
+const $ = s => document.querySelector(s);
+let filter = 'alle';
+try{ filter = localStorage.getItem('hub_fach') || 'alle'; }catch(e){}
+
+function renderFilters(){
+  const used = [...new Set(APPS.map(a=>a.fach))].filter(f=>FAECHER[f]);
+  if(!used.includes(filter) && filter!=='alle') filter='alle';
+  const items = [['alle','Alle','⭐'], ...used.map(f=>[f, FAECHER[f].name, FAECHER[f].icon])];
+  $('#filters').innerHTML = items.map(([k,n,i]) =>
+    `<button class="chip${k===filter?' on':''}" data-f="${k}"><i>${i}</i>${n}</button>`).join('');
+  $('#filters').hidden = used.length < 2;
+}
+function renderGrid(){
+  const list = APPS.filter(a => filter==='alle' || a.fach===filter);
+  if(!list.length){ $('#grid').innerHTML = '<div class="empty">Hier gibt es noch keine Anwendung.</div>'; return; }
+  $('#grid').innerHTML = list.map(a => {
+    const f = FAECHER[a.fach] || FAECHER.mathe;
+    const pic = BILDER[a.bild] || `<span class="emoji">${a.bild||f.icon}</span>`;
+    const ext = /^https?:/.test(a.link);
+    const tags = [f.name, ...(a.tags||[])].map(t=>`<span class="tag">${t}</span>`).join('');
+    const tagName = a.bald ? 'div' : 'a';
+    const href = a.bald ? '' : `href="${a.link}"`;
+    return `<${tagName} class="app${a.bald?' soon':''}" ${href} style="--c:${f.c};--cd:${f.cd}">
+      <div class="pic">${pic}</div>
+      ${a.bald?'':`<span class="go"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#fff"/></svg></span>`}
+      <div class="body">
+        <h2>${a.titel}</h2>
+        <p>${a.bald?'Kommt bald …':a.text}</p>
+        <div class="tags">${tags}</div>
+      </div>
+    </${tagName}>`;
+  }).join('');
+}
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  filter = b.dataset.f; try{ localStorage.setItem('hub_fach', filter); }catch(e){}
+  renderFilters(); renderGrid();
+});
+
+$('#btnQR').addEventListener('click', () => {
+  const u = new URL(location.href); u.search=''; u.hash='';
+  const url = u.toString(), box = $('#qr'); box.innerHTML='';
+  if(window.QRCode) new QRCode(box, {text:url, width:420, height:420, colorDark:'#2b3a4a', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
+  else box.textContent = 'QR-Code konnte nicht geladen werden (Internet?).';
+  $('#qrUrl').textContent = url;
+  $('#mQR').classList.add('open');
+});
+$('#mQR').addEventListener('click', e => { if(e.target.id==='mQR' || e.target.closest('[data-close]')) $('#mQR').classList.remove('open'); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') $('#mQR').classList.remove('open'); });
+
+renderFilters(); renderGrid();
+</script>
+</body>
+</html>
