@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verliebte Zahlen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf6e9; --bg2:#fdeef3; --ink:#2b3a4a; --muted:#6b7a89;
+    --blue:#1f5fd6; --blue-l:#5b93ff; --red:#e0312f; --red-l:#ff6b5e;
+    --pink:#ff7aa8; --pink-l:#ffd3e2; --sun:#ffc94a; --green:#3bb273;
+    --card:#ffffff; --shadow:0 6px 0 rgba(43,58,74,.12), 0 14px 30px rgba(43,58,74,.10);
+    --r:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Andika","Comic Sans MS",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(circle at 92% 8%, #fff3c4 0 70px, transparent 71px),
+      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 55%);
+    background-color:var(--bg);
+    min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+    -webkit-user-select:none; user-select:none; touch-action:manipulation;
+  }
+  button{font-family:inherit; color:inherit; cursor:pointer}
+  h1,h2,.fred{font-family:"Fredoka","Andika",system-ui,sans-serif}
+  [hidden]{display:none !important}
+
+  /* ---------- Kopfzeile ---------- */
+  header{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:14px clamp(16px,3vw,36px)}
+  .logo{display:flex; align-items:center; gap:12px; margin-right:auto}
+  .logo svg{width:56px; height:56px; flex:none}
+  .logo h1{margin:0; font-size:clamp(26px,3.2vw,40px)}
+  .logo h1 span{color:var(--red)} .logo h1 b{color:var(--blue); font-weight:inherit}
+  .logo small{display:block; font-family:"Andika"; font-size:15px; color:var(--muted); font-weight:400}
+
+  .seg{display:inline-flex; background:#fff; border-radius:999px; padding:5px; box-shadow:var(--shadow)}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:12px 22px;
+    font-family:"Fredoka"; font-size:21px; font-weight:600; color:var(--muted); transition:.2s}
+  .seg button.on{background:var(--sun); color:var(--ink)}
+
+  .btn{border:0; background:#fff; border-radius:16px; padding:12px 18px;
+    font-family:"Fredoka"; font-size:20px; font-weight:600; box-shadow:var(--shadow);
+    display:inline-flex; align-items:center; gap:8px; transition:transform .12s, box-shadow .12s}
+  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(43,58,74,.15)}
+  .btn .ic{font-size:22px; line-height:1}
+  a.btn{text-decoration:none; color:inherit}
+  .btn.icon{padding:12px 14px}
+  .btn.primary{background:var(--blue); color:#fff}
+  .btn.green{background:var(--green); color:#fff}
+  .btn.sun{background:var(--sun)}
+  .btn.pink{background:var(--pink); color:#fff}
+  .btn.off{opacity:.45}
+
+  /* ---------- Lehrkraftleiste ---------- */
+  .teacher{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; align-items:center;
+    padding:12px 16px; margin:0 auto; background:rgba(255,255,255,.65); border-radius:24px;
+    border:2px dashed #d8c3cc}
+  .teacher .lab{font-family:"Fredoka"; color:var(--muted); font-size:17px; margin-right:4px}
+  .toggle{border:0; background:#fff; border-radius:999px; padding:10px 16px 10px 10px;
+    font-family:"Fredoka"; font-size:18px; font-weight:600; box-shadow:0 3px 0 rgba(43,58,74,.12);
+    display:inline-flex; align-items:center; gap:10px}
+  .toggle i{width:44px; height:26px; border-radius:99px; background:#cfd8e0; position:relative; transition:.2s; flex:none}
+  .toggle i::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s}
+  .toggle.on i{background:var(--green)} .toggle.on i::after{left:21px}
+
+  main{flex:1; display:flex; flex-direction:column; align-items:center; gap:clamp(16px,2.4vw,30px);
+    padding:8px clamp(16px,3vw,36px) 40px}
+  .mode{width:100%; display:flex; flex-direction:column; align-items:center; gap:clamp(16px,2.4vw,30px)}
+
+  /* ---------- Zehnerstreifen ---------- */
+  .strip{background:#fffdf8; border:5px solid var(--ink); border-radius:20px;
+    padding:clamp(10px,1.6vw,20px) clamp(12px,2vw,26px); display:flex; gap:clamp(14px,2.6vw,36px);
+    box-shadow:var(--shadow)}
+  .half{display:flex; gap:clamp(6px,.9vw,12px); position:relative}
+  .half + .half::before{content:""; position:absolute; left:calc(-1 * clamp(7px,1.3vw,18px) - 2px);
+    top:-10%; bottom:-10%; width:4px; border-radius:2px; background:var(--ink)}
+  .cell{--s:clamp(40px,7.4vw,104px); width:var(--s); height:var(--s); border-radius:50%;
+    border:3px solid #5b6b7b; background:#fff; padding:0; position:relative; transition:transform .12s;
+    box-shadow:inset 0 3px 0 rgba(0,0,0,.06)}
+  .cell.r,.cell.b{border-color:rgba(0,0,0,.35); animation:pop .28s ease-out}
+  .cell.r{background:radial-gradient(circle at 35% 30%, var(--red-l) 0 18%, var(--red) 60%, #a91d1b 100%)}
+  .cell.b{background:radial-gradient(circle at 35% 30%, var(--blue-l) 0 18%, var(--blue) 60%, #1546a3 100%)}
+  .cell.ghost{border-style:dashed; border-color:#9fb0c0}
+  .strip.small .cell{--s:clamp(30px,4.6vw,64px)}
+  @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  /* ---------- Gleichung ---------- */
+  .eq{display:flex; align-items:center; gap:clamp(10px,1.6vw,22px); font-family:"Fredoka"; font-weight:700;
+    font-size:clamp(54px,8vw,120px); line-height:1}
+  .eq .op{color:var(--muted); font-weight:600}
+  .num{min-width:1.1em; text-align:center; padding:.06em .18em; border-radius:22px; background:#fff; box-shadow:var(--shadow)}
+  .num.r{color:var(--red)} .num.b{color:var(--blue)} .num.ten{color:var(--ink)}
+  .eq.hide .num.r,.eq.hide .num.b{color:transparent; background:#fff repeating-linear-gradient(45deg,#f3e7ec 0 10px,#fff 10px 20px)}
+
+  /* ---------- Herz ---------- */
+  .heart{position:relative; width:clamp(260px,34vw,460px); aspect-ratio:1.1/1}
+  .heart svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+  .heart .hn{position:absolute; top:24%; width:40%; text-align:center; font-family:"Fredoka"; font-weight:700;
+    font-size:clamp(60px,9vw,130px); line-height:1.2; color:#fff; text-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .heart .hn.l{left:8%} .heart .hn.rgt{right:8%}
+  .heart .hn.q{color:#fff; opacity:.95}
+  .heart .ten{position:absolute; left:50%; top:-12%; transform:translateX(-50%); background:#fff; border-radius:999px;
+    padding:4px 22px; font-family:"Fredoka"; font-weight:700; font-size:clamp(28px,3.4vw,46px); box-shadow:var(--shadow)}
+  .heart.beat{animation:beat .6s ease-out}
+  @keyframes beat{0%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+
+  /* ---------- Paarliste (Entdecken) ---------- */
+  .pairs{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:1100px}
+  .pair{border:3px solid transparent; background:#fff; border-radius:16px; padding:8px 14px;
+    font-family:"Fredoka"; font-weight:600; font-size:clamp(20px,2vw,28px); box-shadow:0 3px 0 rgba(43,58,74,.12);
+    color:#b9c6d2; transition:.2s}
+  .pair.found{color:var(--ink)} .pair.found .r{color:var(--red)} .pair.found .b{color:var(--blue)}
+  .pair.cur{border-color:var(--pink)}
+  .pair .r,.pair .b{color:inherit}
+
+  .ctrl{display:flex; gap:14px; flex-wrap:wrap; justify-content:center}
+  .big{font-size:26px; padding:14px 24px}
+
+  /* ---------- Herzpaare ---------- */
+  .board{display:grid; grid-template-columns:repeat(6, 1fr); gap:clamp(10px,1.6vw,22px); width:min(100%,1200px)}
+  .card{aspect-ratio:1/1.05; border:0; border-radius:24px; background:#fff; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6%;
+    font-family:"Fredoka"; font-weight:700; font-size:clamp(44px,6vw,92px); line-height:1; transition:transform .15s, opacity .4s;
+    border:5px solid transparent; position:relative}
+  .card.sel{border-color:var(--sun); transform:translateY(-6px) scale(1.04)}
+  .card.done{opacity:.0; transform:scale(.6); pointer-events:none}
+  .card.hint{border-color:var(--pink)}
+  .dots{display:grid; grid-template-columns:repeat(5,1fr); gap:3px; width:72%}
+  .dots i{aspect-ratio:1; border-radius:50%; border:2px solid #c9d3dc}
+  .dots i.f{background:var(--ink); border-color:var(--ink)}
+  .shelf{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; min-height:70px; max-width:1200px}
+  .hp{display:flex; align-items:center; gap:10px; background:#fff; border-radius:999px; padding:8px 20px;
+    font-family:"Fredoka"; font-weight:700; font-size:clamp(26px,2.6vw,38px); box-shadow:0 3px 0 rgba(43,58,74,.12);
+    animation:pop .35s ease-out}
+  .hp .h{color:var(--pink)}
+  .hp.slot{background:rgba(255,255,255,.5); box-shadow:none; border:2px dashed #d8c3cc; color:#d8c3cc}
+
+  /* ---------- Wer fehlt ---------- */
+  .pad{display:grid; grid-template-columns:repeat(6, 1fr); gap:clamp(8px,1.2vw,16px); width:min(100%,900px)}
+  .key{border:0; border-radius:20px; background:#fff; box-shadow:var(--shadow); font-family:"Fredoka"; font-weight:700;
+    font-size:clamp(36px,4.6vw,64px); padding:clamp(10px,1.4vw,18px) 0; transition:transform .12s}
+  .key:active{transform:translateY(4px)}
+  .key.ok{background:var(--green); color:#fff}
+  .key.no{background:#f1d3d3; color:#a33}
+  .score{font-family:"Fredoka"; font-size:28px; font-weight:600; display:flex; gap:6px; align-items:center; min-height:40px; flex-wrap:wrap; justify-content:center}
+
+  /* ---------- Herzregen ---------- */
+  .fx{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50}
+  .fx span{position:absolute; top:-60px; font-size:46px; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(var(--rot))}}
+  .banner{position:fixed; left:50%; top:42%; transform:translate(-50%,-50%) scale(.6); opacity:0; z-index:51;
+    background:#fff; border-radius:30px; padding:24px 48px; font-family:"Fredoka"; font-weight:700; font-size:clamp(40px,5vw,72px);
+    box-shadow:var(--shadow); transition:.35s; pointer-events:none; text-align:center}
+  .banner.show{opacity:1; transform:translate(-50%,-50%) scale(1)}
+
+  @media (max-width:900px){ .board{grid-template-columns:repeat(4,1fr)} .seg button{padding:10px 14px; font-size:18px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 56 C10 40 4 28 8 18 C12 8 26 6 32 18 C38 6 52 8 56 18 C60 28 54 40 32 56Z" fill="#ff7aa8" stroke="#2b3a4a" stroke-width="3"/>
+      <path d="M32 18 V54" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>
+    </svg>
+    <div>
+      <h1><span>Verliebte</span> <b>Zahlen</b></h1>
+      <small>Zusammen sind sie immer 10</small>
+    </div>
+  </div>
+  <div class="seg" id="modes">
+    <button data-m="ent" class="on">🔍 Entdecken</button>
+    <button data-m="paare">💞 Herzpaare</button>
+    <button data-m="fehlt">❓ Wer fehlt?</button>
+  </div>
+  <button class="btn icon" id="btnSound" title="Ton an/aus"><span class="ic">🔊</span></button>
+  <button class="btn icon" id="btnFull" title="Vollbild"><span class="ic">⛶</span></button>
+  <a class="btn icon" href="../" title="Zur Übersicht"><span class="ic">🏠</span></a>
+</header>
+
+<main>
+
+  <!-- ===================== ENTDECKEN ===================== -->
+  <section class="mode" id="m-ent">
+    <div class="strip" id="entStrip"></div>
+    <div class="eq" id="entEq"></div>
+    <div class="ctrl">
+      <button class="btn big" id="entMinus"><span class="ic">➖</span> rot</button>
+      <button class="btn big sun" id="entSwap"><span class="ic">🔄</span> Tauschen</button>
+      <button class="btn big" id="entPlus"><span class="ic">➕</span> rot</button>
+    </div>
+    <div class="pairs" id="entPairs"></div>
+    <div class="teacher">
+      <span class="lab">Lehrkraft:</span>
+      <button class="toggle on" id="entShowEq"><i></i>Aufgabe zeigen</button>
+      <button class="btn" id="entAll"><span class="ic">✨</span>Alle Paare zeigen</button>
+      <button class="btn" id="entReset"><span class="ic">↺</span>Neu</button>
+    </div>
+  </section>
+
+  <!-- ===================== HERZPAARE ===================== -->
+  <section class="mode" id="m-paare" hidden>
+    <div class="board" id="board"></div>
+    <div class="shelf" id="shelf"></div>
+    <div class="teacher">
+      <span class="lab">Lehrkraft:</span>
+      <button class="toggle" id="pDots"><i></i>Punktebilder</button>
+      <button class="toggle on" id="pZero"><i></i>0 und 10 dabei</button>
+      <button class="btn" id="pHint"><span class="ic">💡</span>Tipp</button>
+      <button class="btn" id="pSolve"><span class="ic">✨</span>Lösung</button>
+      <button class="btn primary" id="pNew"><span class="ic">🔀</span>Neu mischen</button>
+    </div>
+  </section>
+
+  <!-- ===================== WER FEHLT ===================== -->
+  <section class="mode" id="m-fehlt" hidden>
+    <div class="heart" id="fHeart">
+      <svg viewBox="0 0 220 200">
+        <path d="M110 190 C40 140 8 104 12 64 C16 24 62 8 110 52 C158 8 204 24 208 64 C212 104 180 140 110 190Z"
+              fill="#ff7aa8" stroke="#2b3a4a" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M110 52 V186" stroke="#fff" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>
+      </svg>
+      <div class="ten">10</div>
+      <div class="hn l" id="fL">3</div>
+      <div class="hn rgt" id="fR">?</div>
+    </div>
+    <div class="strip small" id="fStrip"></div>
+    <div class="pad" id="pad"></div>
+    <div class="score" id="score"></div>
+    <div class="teacher">
+      <span class="lab">Lehrkraft:</span>
+      <button class="toggle on" id="fHelp"><i></i>Zehnerstreifen</button>
+      <button class="toggle on" id="fZero"><i></i>0 und 10 dabei</button>
+      <button class="toggle" id="fSide"><i></i>Lücke links/rechts</button>
+      <button class="btn" id="fSolve"><span class="ic">✨</span>Lösung</button>
+      <button class="btn green" id="fNext"><span class="ic">➡️</span>Nächste</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="fx" id="fx"></div>
+<div class="banner" id="banner"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (t, cls, html) => { const e = document.createElement(t); if(cls) e.className = cls; if(html!=null) e.innerHTML = html; return e; };
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ---------- Ton ---------- */
+let soundOn = true, ac = null;
+function tone(freqs, dur=.12){
+  if(!soundOn) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,i)=>{
+      const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+i*dur;
+      o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur*1.6);
+      o.start(t); o.stop(t+dur*1.7);
+    });
+  }catch(e){}
+}
+const sOk = () => tone([523,659,784]);
+const sNo = () => tone([220,196],.14);
+const sTap = () => tone([660],.05);
+const sWin = () => tone([523,659,784,1047,784,1047],.13);
+$('#btnSound').onclick = e => { soundOn=!soundOn; e.currentTarget.querySelector('.ic').textContent = soundOn?'🔊':'🔈'; e.currentTarget.classList.toggle('off',!soundOn); };
+$('#btnFull').onclick = () => {
+  const d=document, fs=d.fullscreenElement||d.webkitFullscreenElement;
+  if(fs){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); }
+  else { const r=d.documentElement; (r.requestFullscreen||r.webkitRequestFullscreen).call(r); }
+};
+
+/* ---------- Effekte ---------- */
+function hearts(n=26){
+  const fx=$('#fx'); const em=['💖','💗','💕','❤️','💞'];
+  for(let i=0;i<n;i++){
+    const s=el('span',null,em[i%em.length]);
+    s.style.left=Math.random()*100+'vw'; s.style.fontSize=(30+Math.random()*40)+'px';
+    s.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+    s.style.animationDuration=(2+Math.random()*1.8)+'s'; s.style.animationDelay=(Math.random()*.6)+'s';
+    fx.appendChild(s); setTimeout(()=>s.remove(),4600);
+  }
+}
+let bannerT;
+function banner(txt){ const b=$('#banner'); b.innerHTML=txt; b.classList.add('show'); clearTimeout(bannerT); bannerT=setTimeout(()=>b.classList.remove('show'),1800); }
+function shake(node){ node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }
+function bindToggle(btn, cb){ btn.onclick=()=>{ btn.classList.toggle('on'); cb(btn.classList.contains('on')); }; }
+
+/* ---------- Modi ---------- */
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));
+  ['ent','paare','fehlt'].forEach(m=>$('#m-'+m).hidden = m!==b.dataset.m);
+});
+
+/* ---------- Zehnerstreifen ---------- */
+function buildStrip(node, onTap){
+  node.innerHTML='';
+  const cells=[];
+  for(let h=0;h<2;h++){
+    const half=el('div','half');
+    for(let i=0;i<5;i++){ const c=el('button','cell'); const idx=h*5+i; if(onTap) c.onclick=()=>onTap(idx); else c.tabIndex=-1; half.appendChild(c); cells.push(c); }
+    node.appendChild(half);
+  }
+  return cells;
+}
+function paintStrip(cells, red, blue, ghostBlue){
+  cells.forEach((c,i)=>{
+    const want = i<red ? 'r' : (i<red+blue ? 'b' : '');
+    const was = c.classList.contains('r')?'r':c.classList.contains('b')?'b':'';
+    if(want!==was){ c.classList.remove('r','b'); if(want) c.classList.add(want); }
+    c.classList.toggle('ghost', !!ghostBlue && !want);
+  });
+}
+
+/* ===================== ENTDECKEN ===================== */
+const ent = { red:3, found:new Set(), showEq:true };
+const entCells = buildStrip($('#entStrip'), i => { ent.red = (ent.red===i+1) ? i : i+1; sTap(); renderEnt(); });
+const entPairsEl = $('#entPairs');
+const entPairBtns = [];
+for(let a=0;a<=10;a++){
+  const b=el('button','pair',`<span class="r">${a}</span> + <span class="b">${10-a}</span>`);
+  b.onclick=()=>{ ent.red=a; sTap(); renderEnt(); };
+  entPairsEl.appendChild(b); entPairBtns.push(b);
+}
+function renderEnt(){
+  const r=ent.red, b=10-r;
+  paintStrip(entCells, r, b);
+  const eq=$('#entEq');
+  eq.className='eq'+(ent.showEq?'':' hide');
+  eq.innerHTML=`<span class="num r">${r}</span><span class="op">+</span><span class="num b">${b}</span><span class="op">=</span><span class="num ten">10</span>`;
+  if(!ent.found.has(r)){ ent.found.add(r); }
+  entPairBtns.forEach((p,i)=>{ p.classList.toggle('found', ent.found.has(i)); p.classList.toggle('cur', i===r); });
+  if(ent.found.size===11 && !ent.celebrated){ ent.celebrated=true; setTimeout(()=>{ hearts(); sWin(); banner('Alle 11 Paare gefunden! 💞'); },300); }
+}
+$('#entMinus').onclick=()=>{ if(ent.red>0){ ent.red--; sTap(); renderEnt(); } };
+$('#entPlus').onclick =()=>{ if(ent.red<10){ ent.red++; sTap(); renderEnt(); } };
+$('#entSwap').onclick =()=>{ ent.red=10-ent.red; sTap(); renderEnt(); };
+bindToggle($('#entShowEq'), v=>{ ent.showEq=v; renderEnt(); });
+$('#entAll').onclick=()=>{ for(let i=0;i<=10;i++) ent.found.add(i); ent.celebrated=true; renderEnt(); };
+$('#entReset').onclick=()=>{ ent.found=new Set(); ent.celebrated=false; ent.red=3; renderEnt(); };
+renderEnt();
+
+/* ===================== HERZPAARE ===================== */
+const P = { dots:false, zero:true, sel:null, cards:[], done:0, total:0 };
+function dotsHTML(n){ let s='<div class="dots">'; for(let i=0;i<10;i++) s+=`<i class="${i<n?'f':''}"></i>`; return s+'</div>'; }
+function newBoard(){
+  const vals=[];
+  for(let a=P.zero?0:1;a<=5;a++){ vals.push(a,10-a); }
+  shuffle(vals);
+  P.sel=null; P.done=0; P.total=vals.length/2;
+  const board=$('#board'); board.innerHTML='';
+  board.style.gridTemplateColumns = `repeat(${vals.length>10?6:5},1fr)`;
+  P.cards = vals.map(v=>{
+    const c=el('button','card'); c.dataset.v=v;
+    c.innerHTML = `<span>${v}</span>` + (P.dots?dotsHTML(v):'');
+    c.onclick=()=>pick(c); board.appendChild(c); return c;
+  });
+  const shelf=$('#shelf'); shelf.innerHTML='';
+  for(let i=0;i<P.total;i++) shelf.appendChild(el('div','hp slot','? <span class="h">♥</span> ?'));
+}
+function pick(c){
+  P.cards.forEach(x=>x.classList.remove('hint'));
+  if(P.sel===c){ c.classList.remove('sel'); P.sel=null; return; }
+  if(!P.sel){ P.sel=c; c.classList.add('sel'); sTap(); return; }
+  const a=+P.sel.dataset.v, b=+c.dataset.v;
+  if(a+b===10){ match(P.sel,c); }
+  else { sNo(); shake(c); shake(P.sel); P.sel.classList.remove('sel'); P.sel=null; }
+}
+function match(c1,c2){
+  const a=Math.min(+c1.dataset.v,+c2.dataset.v), b=10-a;
+  c1.classList.remove('sel'); c1.classList.add('done'); c2.classList.add('done'); P.sel=null; P.done++;
+  const slot=$('#shelf').querySelector('.slot');
+  if(slot){ slot.className='hp'; slot.innerHTML=`${a} <span class="h">♥</span> ${b}`; }
+  if(P.done===P.total){ sWin(); hearts(); banner('Alle Herzpaare gefunden! 💞'); }
+  else sOk();
+}
+bindToggle($('#pDots'), v=>{ P.dots=v; P.cards.forEach(c=>{ const v2=+c.dataset.v; c.innerHTML=`<span>${v2}</span>`+(v?dotsHTML(v2):''); }); });
+bindToggle($('#pZero'), v=>{ P.zero=v; newBoard(); });
+$('#pNew').onclick=newBoard;
+$('#pHint').onclick=()=>{
+  const open=P.cards.filter(c=>!c.classList.contains('done'));
+  if(!open.length) return;
+  const first = P.sel || open[0];
+  const partner = open.find(c=>c!==first && +c.dataset.v + +first.dataset.v===10);
+  [first,partner].forEach(c=>c&&c.classList.add('hint'));
+};
+$('#pSolve').onclick=()=>{
+  let open=P.cards.filter(c=>!c.classList.contains('done')); let k=0;
+  const step=()=>{
+    open=P.cards.filter(c=>!c.classList.contains('done')); if(!open.length) return;
+    const f=open[0], p=open.find(c=>c!==f && +c.dataset.v + +f.dataset.v===10);
+    if(p){ match(f,p); setTimeout(step,450); }
+  }; step();
+};
+newBoard();
+
+/* ===================== WER FEHLT ===================== */
+const F = { help:true, zero:true, side:false, given:3, gap:'r', solved:false, stars:0, last:-1 };
+const fCells = buildStrip($('#fStrip'));
+const pad=$('#pad'), keys=[];
+for(let n=0;n<=10;n++){ const k=el('button','key',n); k.onclick=()=>answer(n,k); pad.appendChild(k); keys.push(k); }
+pad.style.gridTemplateColumns='repeat(11,1fr)';
+function newTask(){
+  let g; do{ g = F.zero ? Math.floor(Math.random()*11) : 1+Math.floor(Math.random()*9); }while(g===F.last);
+  F.last=g; F.given=g; F.gap = F.side && Math.random()<.5 ? 'l' : 'r'; F.solved=false;
+  keys.forEach(k=>k.classList.remove('ok','no'));
+  renderF();
+}
+function renderF(){
+  const g=F.given, m=10-g;   // g = bekannte Zahl, m = gesuchte Zahl
+  const L=$('#fL'), R=$('#fR');
+  if(F.gap==='r'){ L.textContent=g; R.textContent=F.solved?m:'?'; }
+  else          { L.textContent=F.solved?m:'?'; R.textContent=g; }
+  paintStrip(fCells, g, F.solved?m:0, true);
+  $('#fStrip').hidden=!F.help;
+}
+function answer(n,k){
+  if(F.solved){ newTask(); return; }
+  if(n===10-F.given){
+    F.solved=true; k.classList.add('ok'); sOk(); renderF();
+    const h=$('#fHeart'); h.classList.remove('beat'); void h.offsetWidth; h.classList.add('beat');
+    F.stars++; $('#score').innerHTML='⭐'.repeat(Math.min(F.stars,20))+(F.stars>20?` <span>${F.stars}</span>`:'');
+    if(F.stars%5===0){ hearts(18); sWin(); banner(`${F.stars} richtig! 🌟`); }
+  } else { k.classList.add('no'); sNo(); shake($('#fHeart')); setTimeout(()=>k.classList.remove('no'),700); }
+}
+bindToggle($('#fHelp'), v=>{ F.help=v; renderF(); });
+bindToggle($('#fZero'), v=>{ F.zero=v; newTask(); });
+bindToggle($('#fSide'), v=>{ F.side=v; newTask(); });
+$('#fSolve').onclick=()=>{ if(!F.solved){ F.solved=true; renderF(); keys[10-F.given].classList.add('ok'); } };
+$('#fNext').onclick=newTask;
+newTask();
+</script>
+</body>
+</html>
