@@ -19,7 +19,7 @@ Sammlung von Anwendungen für den Unterricht in der 1. Klasse (Whiteboard und Ta
    - `fach`: `mathe`, `deutsch`, `hsu`, `musik`, `kunst`, `sport` oder `religion`
    - `link`: Ordnername oder eine volle Adresse (`https://…`) für Anwendungen aus anderen Repos
    - `bald:true` zeigt eine „Kommt bald“-Kachel
-3. Damit man zurück zur Übersicht kommt, in der Anwendung einen Link auf `../` einbauen (wie der 🏠-Knopf im Rechenschiffchen).
+3. Damit man zurück zur Übersicht kommt, den 🏠-Knopf (Link auf `../`) immer **oben links als erstes Element der Kopfzeile** einbauen, im gleichen Aussehen wie im Rechenschiffchen.
 
 ## GitHub Pages
 Settings → Pages → Source: „Deploy from a branch“ → Branch `main`, Ordner `/ (root)`.
