@@ -142,6 +142,23 @@
   .hp .h{color:var(--pink)}
   .hp.slot{background:rgba(255,255,255,.5); box-shadow:none; border:2px dashed #d8c3cc; color:#d8c3cc}
 
+
+  /* ---------- Zusammenziehen ---------- */
+  .zstage{position:relative; width:min(100%,1500px); height:min(60vh,640px); border-radius:30px;
+    background:rgba(255,255,255,.45); border:3px dashed #ead3dc; touch-action:none}
+  .half-h{--w:clamp(78px,7.4vw,132px); position:absolute; width:var(--w); height:calc(var(--w) * 1.82);
+    transform:translate(-50%,-50%) rotate(var(--rot,0deg)); cursor:grab; touch-action:none; filter:drop-shadow(0 6px 0 rgba(43,58,74,.15))}
+  .half-h svg{width:100%; height:100%; overflow:visible; display:block}
+  .half-h span{position:absolute; left:0; right:0; top:22%; text-align:center; font-family:"Fredoka"; font-weight:700;
+    font-size:calc(var(--w) * .62); color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.2); pointer-events:none}
+  .half-h.L span{padding-left:14%} .half-h.R span{padding-right:14%}
+  .half-h.drag{cursor:grabbing; z-index:20; --rot:0deg !important; filter:drop-shadow(0 16px 10px rgba(43,58,74,.25))}
+  .half-h.anim{transition:left .45s ease, top .45s ease, transform .45s ease}
+  .half-h.hint svg path{stroke:#ffc94a; stroke-width:12}
+  .half-h.merged{--rot:0deg !important; transition:left .3s, top .3s, opacity .5s .5s, transform .5s .5s; opacity:0; transform:translate(-50%,-50%) scale(1.25)}
+  .half-h.shake{animation:hshake .4s}
+  @keyframes hshake{20%,60%{transform:translate(calc(-50% - 12px),-50%)}40%,80%{transform:translate(calc(-50% + 12px),-50%)}}
+
   /* ---------- Wer fehlt ---------- */
   .pad{display:grid; grid-template-columns:repeat(6, 1fr); gap:clamp(8px,1.2vw,16px); width:min(100%,900px)}
   .key{border:0; border-radius:20px; background:#fff; box-shadow:var(--shadow); font-family:"Fredoka"; font-weight:700;
@@ -179,6 +196,7 @@
   <div class="seg" id="modes">
     <button data-m="ent" class="on">🔍 Entdecken</button>
     <button data-m="paare">💞 Herzpaare</button>
+    <button data-m="zieh">💘 Zusammenziehen</button>
     <button data-m="fehlt">❓ Wer fehlt?</button>
   </div>
   <button class="btn icon" id="btnSound" title="Ton an/aus"><span class="ic">🔊</span></button>
@@ -217,6 +235,20 @@
       <button class="btn" id="pHint"><span class="ic">💡</span>Tipp</button>
       <button class="btn" id="pSolve"><span class="ic">✨</span>Lösung</button>
       <button class="btn primary" id="pNew"><span class="ic">🔀</span>Neu mischen</button>
+    </div>
+  </section>
+
+
+  <!-- ===================== ZUSAMMENZIEHEN ===================== -->
+  <section class="mode" id="m-zieh" hidden>
+    <div class="zstage" id="zstage"></div>
+    <div class="shelf" id="zshelf"></div>
+    <div class="teacher">
+      <span class="lab">Lehrkraft:</span>
+      <button class="toggle on" id="zZero"><i></i>0 und 10 dabei</button>
+      <button class="btn" id="zHint"><span class="ic">💡</span>Tipp</button>
+      <button class="btn" id="zSolve"><span class="ic">✨</span>Lösung</button>
+      <button class="btn primary" id="zNew"><span class="ic">🔀</span>Neu mischen</button>
     </div>
   </section>
 
@@ -299,7 +331,7 @@ function bindToggle(btn, cb){ btn.onclick=()=>{ btn.classList.toggle('on'); cb(b
 /* ---------- Modi ---------- */
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));
-  ['ent','paare','fehlt'].forEach(m=>$('#m-'+m).hidden = m!==b.dataset.m);
+  ['ent','paare','zieh','fehlt'].forEach(m=>$('#m-'+m).hidden = m!==b.dataset.m);
 });
 
 /* ---------- Zehnerstreifen ---------- */
@@ -403,6 +435,101 @@ $('#pSolve').onclick=()=>{
   }; step();
 };
 newBoard();
+
+
+/* ===================== ZUSAMMENZIEHEN ===================== */
+const Z = { zero:true, halves:[], done:0, total:0 };
+const PATH_L='M110 190 C40 140 8 104 12 64 C16 24 62 8 110 52 Z';
+const PATH_R='M110 52 C158 8 204 24 208 64 C212 104 180 140 110 190 Z';
+function halfSVG(side){
+  return side==='L'
+    ? `<svg viewBox="4 0 110 200"><path d="${PATH_L}" fill="#ff7aa8" stroke="#2b3a4a" stroke-width="6" stroke-linejoin="round"/></svg>`
+    : `<svg viewBox="106 0 110 200"><path d="${PATH_R}" fill="#ff7aa8" stroke="#2b3a4a" stroke-width="6" stroke-linejoin="round"/></svg>`;
+}
+function newZ(){
+  const st=$('#zstage'); st.innerHTML='';
+  const items=[];
+  for(let a=Z.zero?0:1;a<=5;a++){
+    const b=10-a, swap=Math.random()<.5;
+    items.push({v:swap?b:a, side:'L'}, {v:swap?a:b, side:'R'});
+  }
+  shuffle(items);
+  const cols = items.length>10?6:5, rows=2;
+  Z.total=items.length/2; Z.done=0;
+  Z.halves = items.map((it,i)=>{
+    const c=i%cols, r=Math.floor(i/cols);
+    const x=(c+.5)/cols*100 + (Math.random()*6-3);
+    const y=(r+.5)/rows*100 + (Math.random()*8-4);
+    const h=el('div','half-h '+it.side, halfSVG(it.side)+`<span>${it.v}</span>`);
+    h.style.left=x+'%'; h.style.top=y+'%'; h.style.setProperty('--rot',(Math.random()*16-8)+'deg');
+    h.dataset.v=it.v; h.dataset.side=it.side;
+    dragify(h); st.appendChild(h); return h;
+  });
+  const sh=$('#zshelf'); sh.innerHTML='';
+  for(let i=0;i<Z.total;i++) sh.appendChild(el('div','hp slot','? <span class="h">♥</span> ?'));
+}
+function pct(h){ return {x:parseFloat(h.style.left), y:parseFloat(h.style.top)}; }
+function dragify(h){
+  let ox=0, oy=0, start=null;
+  h.addEventListener('pointerdown', e=>{
+    if(h.classList.contains('merged')) return;
+    Z.halves.forEach(x=>x.classList.remove('hint'));
+    const st=$('#zstage').getBoundingClientRect(), p=pct(h);
+    start=p; ox=e.clientX-(st.left+p.x/100*st.width); oy=e.clientY-(st.top+p.y/100*st.height);
+    h.setPointerCapture(e.pointerId); h.classList.remove('anim'); h.classList.add('drag'); sTap();
+  });
+  h.addEventListener('pointermove', e=>{
+    if(!start) return;
+    const st=$('#zstage').getBoundingClientRect();
+    let x=(e.clientX-ox-st.left)/st.width*100, y=(e.clientY-oy-st.top)/st.height*100;
+    h.style.left=Math.max(3,Math.min(97,x))+'%'; h.style.top=Math.max(8,Math.min(92,y))+'%';
+  });
+  const end=()=>{
+    if(!start) return;
+    h.classList.remove('drag');
+    const r1=h.getBoundingClientRect(), cx=r1.left+r1.width/2, cy=r1.top+r1.height/2;
+    let best=null, bd=1e9;
+    Z.halves.forEach(o=>{
+      if(o===h || o.classList.contains('merged')) return;
+      const r=o.getBoundingClientRect(), d=Math.hypot(r.left+r.width/2-cx, r.top+r.height/2-cy);
+      if(d<bd){ bd=d; best=o; }
+    });
+    const near = best && bd < r1.width*1.4;
+    if(near && best.dataset.side!==h.dataset.side && (+best.dataset.v + +h.dataset.v)===10){ mergeZ(h,best); }
+    else if(near){ sNo(); back(h,start); }
+    start=null;
+  };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+}
+function back(h,p){
+  h.classList.add('anim'); h.style.left=p.x+'%'; h.style.top=p.y+'%';
+  setTimeout(()=>{ h.classList.remove('anim'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); },460);
+}
+function mergeZ(a,b){
+  const L = a.dataset.side==='L'?a:b, R = L===a?b:a;
+  const st=$('#zstage').getBoundingClientRect(), w=L.getBoundingClientRect().width/st.width*100;
+  const p=pct(b);
+  // Hälften schieben sich in der Mitte zum ganzen Herz zusammen
+  const cx=Math.max(w,Math.min(100-w,p.x)), cy=p.y;
+  [L,R].forEach(h=>{ h.classList.remove('shake','hint'); h.style.setProperty('--rot','0deg'); h.classList.add('anim'); h.style.zIndex=15; });
+  L.style.left=(cx-w*0.44)+'%'; R.style.left=(cx+w*0.44)+'%'; L.style.top=R.style.top=cy+'%';
+  setTimeout(()=>{ [L,R].forEach(h=>h.classList.add('merged')); },450);
+  setTimeout(()=>{ L.remove(); R.remove(); },1500);
+  Z.done++;
+  const slot=$('#zshelf').querySelector('.slot');
+  if(slot){ slot.className='hp'; slot.innerHTML=`${L.dataset.v} <span class="h">♥</span> ${R.dataset.v}`; }
+  if(Z.done===Z.total){ setTimeout(()=>{ sWin(); hearts(); banner('Alle Herzen sind ganz! 💞'); },600); }
+  else sOk();
+}
+function openZ(){ return Z.halves.filter(h=>h.isConnected && !h.classList.contains('merged')); }
+function findPair(){
+  const o=openZ(); for(const a of o){ const b=o.find(x=>x!==a && x.dataset.side!==a.dataset.side && +x.dataset.v + +a.dataset.v===10); if(b) return [a,b]; } return null;
+}
+bindToggle($('#zZero'), v=>{ Z.zero=v; newZ(); });
+$('#zNew').onclick=newZ;
+$('#zHint').onclick=()=>{ Z.halves.forEach(x=>x.classList.remove('hint')); const p=findPair(); if(p) p.forEach(h=>h.classList.add('hint')); };
+$('#zSolve').onclick=()=>{ const step=()=>{ const p=findPair(); if(p){ mergeZ(p[0],p[1]); setTimeout(step,650); } }; step(); };
+newZ();
 
 /* ===================== WER FEHLT ===================== */
 const F = { help:true, zero:true, side:false, given:3, gap:'r', solved:false, stars:0, last:-1 };
