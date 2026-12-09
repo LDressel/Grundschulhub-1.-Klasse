@@ -209,6 +209,18 @@
   .confetti{position:fixed; top:-20px; width:14px; height:14px; border-radius:50%; z-index:60; pointer-events:none; animation:fall 1.6s ease-in forwards}
   @keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.8}}
 
+  /* ---------- Modus „Aufgabe finden“ ---------- */
+  body.find .only-lay{display:none!important}
+  body:not(.find) .only-find{display:none!important}
+  body.find .boat .cell{cursor:default}
+  body.find .boat .cell:hover{transform:none}
+  #taskFK,#taskF{letter-spacing:0; font-size:clamp(30px,2.8vw,46px); padding:6px 4px}
+  .task .slot{display:inline-block; min-width:1.1em; border-radius:12px; padding:0 2px; transition:background .2s}
+  .task .slot.act{background:#fff3c4; box-shadow:inset 0 -4px 0 var(--sun); animation:blink 1.2s ease-in-out infinite}
+  .task .slot.ok{animation:pop .3s ease-out}
+  @keyframes blink{50%{background:#ffe48a}}
+  .hint{margin:0 0 10px; font-size:17px; color:var(--muted)}
+
   body.kind .teacher-only{display:none!important}
   body:not(.kind) .kind-only{display:none!important}
 
@@ -249,6 +261,12 @@
     </div>
   </div>
 
+  <div class="seg" role="group" aria-label="Modus">
+    <span class="lbl">Modus</span>
+    <button data-mode="legen">🧩 Legen</button>
+    <button data-mode="finden">🔍 Aufgabe finden</button>
+  </div>
+
   <div class="seg" role="group" aria-label="Zahlenraum">
     <span class="lbl">Zahlenraum</span>
     <button data-zr="10">bis 10</button>
@@ -264,7 +282,7 @@
   <section class="stage">
     <div class="boat" id="boat"></div>
 
-    <div class="tools" role="group" aria-label="Werkzeug">
+    <div class="tools only-lay" role="group" aria-label="Werkzeug">
       <button class="tool on" data-tool="1"><span class="dot b"></span>Blau</button>
       <button class="tool" data-tool="2"><span class="dot r"></span>Rot</button>
       <button class="tool" data-tool="0"><span class="dot e">✕</span>Wegnehmen</button>
@@ -276,13 +294,21 @@
 
   <aside>
     <!-- Lehrkraft -->
-    <div class="card teacher-only">
+    <div class="card teacher-only only-lay">
       <h3>🎲 Aufgabe</h3>
       <div class="task empty" id="taskT">Tippe auf „Neue Aufgabe“</div>
       <div class="stack">
         <button class="btn primary" id="btnNewT"><span class="ic">✨</span>Neue Aufgabe</button>
         <button class="btn" id="btnLay"><span class="ic">🧩</span>Ins Schiffchen legen</button>
         <button class="btn green" id="btnSol"><span class="ic">👀</span>Lösung zeigen</button>
+      </div>
+    </div>
+    <div class="card teacher-only only-find">
+      <h3>🔍 Welche Aufgabe ist das?</h3>
+      <div class="task empty" id="taskF">Tippe auf „Neues Schiffchen“</div>
+      <div class="stack">
+        <button class="btn primary" id="btnNewF"><span class="ic">✨</span>Neues Schiffchen</button>
+        <button class="btn green" id="btnSolF"><span class="ic">👀</span>Lösung zeigen</button>
       </div>
     </div>
     <div class="card teacher-only">
@@ -293,7 +319,7 @@
     </div>
 
     <!-- Kind -->
-    <div class="card kind-only">
+    <div class="card kind-only only-lay">
       <h3>🎲 Meine Aufgabe</h3>
       <div class="task" id="taskK"></div>
       <p style="margin:0 0 10px; font-size:17px; color:var(--muted)">Lege erst <b style="color:var(--blue)">blau</b>, dann <b style="color:var(--red)">rot</b>. Wie viele sind es?</p>
@@ -305,7 +331,19 @@
         <button class="btn primary" id="btnNewK"><span class="ic">✨</span>Neue Aufgabe</button>
       </div>
     </div>
-    <div class="card kind-only">
+    <div class="card kind-only only-find">
+      <h3>🔍 Welche Aufgabe ist das?</h3>
+      <div class="task" id="taskFK"></div>
+      <p class="hint" id="hintF"></p>
+      <div class="numpad" id="numpadF"></div>
+      <div class="feedback" id="fbF"></div>
+      <div class="stars" id="starsF"></div>
+      <div class="stack" style="margin-top:10px">
+        <button class="btn" id="btnHelpF"><span class="ic">💡</span>Hilfe: Plättchen nummerieren</button>
+        <button class="btn primary" id="btnNewFK"><span class="ic">✨</span>Neue Aufgabe</button>
+      </div>
+    </div>
+    <div class="card kind-only only-lay">
       <div class="toggle">Anzahl zeigen <button class="sw" id="swCountK" aria-label="Anzahl zeigen"></button></div>
     </div>
   </aside>
@@ -345,7 +383,7 @@
       <div class="qr-info">
         <div>Scanne den Code mit dem Tablet.</div>
         <div class="big" id="qrZR"></div>
-        <div>Dann kannst du selbst Plättchen legen und Aufgaben rechnen.</div>
+        <div id="qrTxt">Dann kannst du selbst Plättchen legen und Aufgaben rechnen.</div>
         <div class="url" id="qrUrl"></div>
         <div class="warn" id="qrWarn" hidden>Hinweis: Die Datei ist gerade lokal geöffnet. Damit die Tablets den Code öffnen können, muss die Seite online sein (z.&nbsp;B. über GitHub Pages).</div>
       </div>
@@ -376,6 +414,9 @@
     onlyTen: false,
     stars: 0,
     solved: false,
+    mode: ['legen','finden'].includes(params.get('modus')) ? params.get('modus') : store.get(isKind?'modeK':'mode', 'legen'),
+    revealed: false,
+    slot: 0,
   };
 
   /* ---------- Schiffchen zeichnen ---------- */
@@ -422,6 +463,7 @@
     renderCounts();
   }
   boat.addEventListener('click', e => {
+    if(state.mode==='finden') return;
     const c = e.target.closest('.cell'); if(!c) return;
     const i = +c.dataset.i;
     const cur = state.cells[i];
@@ -432,7 +474,7 @@
     const b = state.cells.filter(v=>v===1).length, r = state.cells.filter(v=>v===2).length;
     const el = isKind ? $('#counts') : $('#counts');
     el.innerHTML = `<span class="chip"><span class="dot b"></span>${b}</span><span>+</span><span class="chip"><span class="dot r"></span>${r}</span><span>=</span><span class="chip">${b+r}</span>`;
-    el.classList.toggle('hide', !state.showCount);
+    el.classList.toggle('hide', !state.showCount || (state.mode==='finden' && !state.revealed));
   }
 
   /* ---------- Werkzeuge ---------- */
@@ -445,13 +487,29 @@
   /* ---------- Zahlenraum ---------- */
   function setZR(zr){
     state.zr = zr; store.set(isKind?'zrK':'zr', zr);
-    $$('.seg button').forEach(b => b.classList.toggle('on', +b.dataset.zr===zr));
+    $$('.seg button[data-zr]').forEach(b => b.classList.toggle('on', +b.dataset.zr===zr));
     state.cells = Array(zr).fill(0);
-    if(isKind){ const u = new URL(location.href); u.searchParams.set('zr', zr); history.replaceState(null,'',u); buildNumpad(); newTask(); }
-    else { state.task = null; renderTaskT(); }
-    render();
+    if(isKind){ const u = new URL(location.href); u.searchParams.set('zr', zr); history.replaceState(null,'',u); buildNumpad(); buildNumpadF(); }
+    resetTask();
   }
-  $$('.seg button').forEach(b => b.addEventListener('click', () => setZR(+b.dataset.zr)));
+  $$('.seg button[data-zr]').forEach(b => b.addEventListener('click', () => setZR(+b.dataset.zr)));
+
+  /* ---------- Modus ---------- */
+  function setMode(m){
+    state.mode = m; store.set(isKind?'modeK':'mode', m);
+    document.body.classList.toggle('find', m==='finden');
+    $$('.seg button[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode===m));
+    if(isKind){ const u = new URL(location.href); u.searchParams.set('modus', m); history.replaceState(null,'',u); }
+    resetTask();
+  }
+  $$('.seg button[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  function resetTask(){
+    state.revealed = false;
+    if(isKind){ state.mode==='finden' ? newTaskF() : newTask(); return; }
+    state.task = null; renderTaskT(); renderTaskF();
+    state.cells = Array(state.zr).fill(0); render();
+  }
 
   /* ---------- Aufgaben ---------- */
   const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
@@ -508,7 +566,10 @@
       const b = document.createElement('button'); b.textContent = n; b.dataset.n = n; np.appendChild(b);
     }
   }
-  function renderStars(){ $('#stars').textContent = state.stars ? '⭐'.repeat(Math.min(state.stars,10)) + (state.stars>10?' +'+(state.stars-10):'') : ''; }
+  function renderStars(){
+    const t = state.stars ? '⭐'.repeat(Math.min(state.stars,10)) + (state.stars>10?' +'+(state.stars-10):'') : '';
+    $('#stars').textContent = t; $('#starsF').textContent = t;
+  }
   function newTask(){
     state.task = makeTask(); state.solved = false;
     $('#taskK').innerHTML = `<span class="bl">${state.task.a}</span> + <span class="rd">${state.task.b}</span> = <span class="q">?</span>`;
@@ -535,6 +596,86 @@
   });
   $('#btnHelp').addEventListener('click', () => layTask(state.task));
   $('#btnNewK').addEventListener('click', newTask);
+
+  /* ---------- Aufgabe finden: Lehrkraft ---------- */
+  function renderTaskF(){
+    const el = $('#taskF');
+    if(!state.task){ el.className='task empty'; el.textContent='Tippe auf „Neues Schiffchen“'; return; }
+    el.className='task';
+    const t = state.task, r = state.revealed;
+    el.innerHTML = `<span class="bl">${r?t.a:'?'}</span> + <span class="rd">${r?t.b:'?'}</span> = <span class="q">${r?t.a+t.b:'?'}</span>`;
+  }
+  $('#btnNewF').addEventListener('click', () => {
+    state.task = makeTask(); state.revealed = false; renderTaskF(); layTask(state.task);
+  });
+  $('#btnSolF').addEventListener('click', () => {
+    if(!state.task) return;
+    state.revealed = true; renderTaskF(); renderCounts();
+  });
+
+  /* ---------- Aufgabe finden: Kind ---------- */
+  const SLOT_HINT = [
+    'Zähle die <b style="color:var(--blue)">blauen</b> Plättchen.',
+    'Zähle die <b style="color:var(--red)">roten</b> Plättchen.',
+    'Wie viele sind es <b>zusammen</b>?'
+  ];
+  const SLOT_WRONG = [
+    'Zähle die blauen Plättchen noch einmal. 🔍',
+    'Zähle die roten Plättchen noch einmal. 🔍',
+    'Fast! Wie viele sind es zusammen? 🔍'
+  ];
+  function buildNumpadF(){
+    const np = $('#numpadF');
+    np.style.setProperty('--cols', 5);
+    np.innerHTML = '';
+    for(let n = 1; n <= state.zr; n++){
+      const b = document.createElement('button'); b.textContent = n; b.dataset.n = n; np.appendChild(b);
+    }
+  }
+  function renderTaskFK(){
+    const t = state.task, s = state.slot;
+    const v = [t.a, t.b, t.a+t.b];
+    const cls = ['bl','rd','q'];
+    const part = i => `<span class="slot ${cls[i]}${i===s?' act':''}${i<s?' ok':''}">${i<s? v[i] : '?'}</span>`;
+    $('#taskFK').innerHTML = `${part(0)} + ${part(1)} = ${part(2)}`;
+    $('#hintF').innerHTML = s<3 ? SLOT_HINT[s] : '';
+  }
+  function newTaskF(){
+    state.task = makeTask(); state.solved = false; state.slot = 0; state.revealed = false;
+    $('#fbF').textContent = '';
+    $$('#numpadF button').forEach(b => b.className='');
+    renderTaskFK();
+    layTask(state.task);
+  }
+  $('#numpadF').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b || state.solved) return;
+    const n = +b.dataset.n, t = state.task;
+    const want = [t.a, t.b, t.a+t.b][state.slot];
+    $$('#numpadF button').forEach(x => x.className='');
+    if(n === want){
+      state.slot++;
+      $('#fbF').textContent = '';
+      renderTaskFK();
+      if(state.slot === 3){
+        state.solved = true; state.revealed = true; renderCounts();
+        b.className='ok';
+        const praise = ['Super! 🎉','Klasse! 🌟','Toll gemacht! 🚢','Richtig! 👏','Prima! 💪'];
+        $('#fbF').textContent = praise[rnd(0,praise.length-1)];
+        $('#fbF').style.color = 'var(--green)';
+        state.stars++; store.set('stars', state.stars); renderStars(); confetti();
+        setTimeout(newTaskF, 2400);
+      }
+    } else {
+      void b.offsetWidth; b.className='no';
+      $('#fbF').textContent = SLOT_WRONG[state.slot];
+      $('#fbF').style.color = 'var(--red)';
+    }
+  });
+  $('#btnHelpF').addEventListener('click', () => {
+    state.showNum = !state.showNum;
+    boat.querySelector('.tray')?.classList.toggle('shownum', state.showNum);
+  });
+  $('#btnNewFK').addEventListener('click', newTaskF);
 
   function confetti(){
     const cols = ['#1f5fd6','#e0312f','#ffc94a','#3bb273','#5b93ff'];
@@ -573,7 +714,7 @@
   $('#btnQR').addEventListener('click', () => {
     const u = new URL(location.href);
     u.search = ''; u.hash = '';
-    u.searchParams.set('kind','1'); u.searchParams.set('zr', state.zr);
+    u.searchParams.set('kind','1'); u.searchParams.set('zr', state.zr); u.searchParams.set('modus', state.mode);
     const url = u.toString();
     const box = $('#qr'); box.innerHTML='';
     if(window.QRCode){
@@ -582,6 +723,9 @@
       box.innerHTML = '<div style="width:300px;padding:30px;text-align:center">QR-Code konnte nicht geladen werden.<br>Bitte Internetverbindung prüfen.</div>';
     }
     $('#qrZR').textContent = `Zahlenraum bis ${state.zr}`;
+    $('#qrTxt').textContent = state.mode==='finden'
+      ? 'Im Schiffchen liegen schon Plättchen. Finde die passende Aufgabe!'
+      : 'Dann kannst du selbst Plättchen legen und Aufgaben rechnen.';
     $('#qrUrl').textContent = url;
     $('#qrWarn').hidden = location.protocol !== 'file:';
     openModal('#mQR');
@@ -594,6 +738,8 @@
   /* ---------- Start ---------- */
   state.stars = isKind ? store.get('stars', 0) : 0;
   if(isKind){ renderStars(); }
+  document.body.classList.toggle('find', state.mode==='finden');
+  $$('.seg button[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode===state.mode));
   setZR(state.zr);
 })();
 </script>

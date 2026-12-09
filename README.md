@@ -7,7 +7,7 @@ Sammlung von Anwendungen für den Unterricht in der 1. Klasse (Whiteboard und Ta
 ## Anwendungen
 | Ordner | Fach | Inhalt |
 |---|---|---|
-| `rechenschiffchen/` | Mathematik | Plättchen legen in Fünferstruktur, Zahlenraum 10/20, QR-Code für die Kinder |
+| `rechenschiffchen/` | Mathematik | Plättchen legen in Fünferstruktur, Modus „Aufgabe finden“, Zahlenraum 10/20, QR-Code für die Kinder |
 | Blitzblick (eigenes Repo) | Mathematik | Mengen blitzschnell erfassen |
 
 ## Neue Anwendung hinzufügen
